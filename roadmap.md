@@ -1,6 +1,7 @@
-# Design improvements
+# Claude connector
 
-- [x] Add a household overview and visible workspace identity using existing data only.
-- [x] Refine desktop/mobile layouts, navigation, task summaries, and note controls without changing actions.
-- [x] Refine empty states and completion presentation; preserve existing timing and Undo.
-- [x] Verify real signed-in screens and presentation rules, then report the before/after design scores.
+- [x] Switch on sign-in for outside apps and public-key token signing.
+- [x] Consent page and sign-in return handling.
+- [x] Four connector tools with rule tests.
+- [ ] Live check that a second account cannot see or change another household's items.
+- [ ] Publish (owner), then add the connector in Claude.

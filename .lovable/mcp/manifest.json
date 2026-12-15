@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "sdk_version": "3.7.1",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://eetfiseduteoaawatefc.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "honeydew-please",
+      "version": "0.1.0",
+      "title": "honeydew, please"
+    },
+    "tools": [
+      {
+        "name": "list_workspaces",
+        "title": "List workspaces",
+        "description": "List the honeydew workspaces (shared households) the signed-in person belongs to, with their role and which one is their default.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_tasks",
+        "title": "List tasks",
+        "description": "List to-dos and shopping items in a honeydew workspace. Open items come first, in the app's order. Defaults to open items in the caller's default workspace.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "todo",
+                "shopping"
+              ],
+              "description": "Only to-dos or only shopping items. Omit for both."
+            },
+            "include_completed": {
+              "type": "boolean",
+              "description": "Also return finished items. Default false."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Maximum items to return. Default 50, max 100."
+            },
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Workspace id from list_workspaces. Omit for the default workspace."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "complete_task",
+        "title": "Complete task",
+        "description": "Check off a to-do or shopping item by id. Safe to repeat: an item that is already done is left unchanged.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Task id from list_tasks."
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "add_task",
+        "title": "Add task",
+        "description": "Add a to-do or shopping item to a honeydew workspace (the caller's default workspace unless workspace_id is given). The new item goes at the end of its list.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "description": "What needs doing or buying."
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "todo",
+                "shopping"
+              ],
+              "description": "to-do or shopping item."
+            },
+            "assigned_to": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "Name of a person in the workspace to assign it to."
+            },
+            "due_date": {
+              "type": "string",
+              "description": "Due date as YYYY-MM-DD."
+            },
+            "workspace_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Workspace id from list_workspaces. Omit for the default workspace."
+            }
+          },
+          "required": [
+            "title",
+            "type"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

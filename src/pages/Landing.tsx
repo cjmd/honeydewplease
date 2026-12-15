@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { takeReturnPath } from "@/lib/oauth-return-path";
 import { AuthDialog } from "@/components/AuthDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -40,11 +41,19 @@ const Landing = () => {
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
-        navigate("/app", { replace: true });
+        navigate(takeReturnPath() ?? "/app", { replace: true });
       } else {
         setCheckingAuth(false);
       }
     });
+    // A sign-in that finishes after this page loads (returning from Google) also moves on.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session) {
+        const returnPath = takeReturnPath();
+        if (returnPath) navigate(returnPath, { replace: true });
+      }
+    });
+    return () => subscription.unsubscribe();
   }, [navigate]);
 
   // Auto-advance carousel every 3 seconds
