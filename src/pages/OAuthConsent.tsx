@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AuthDialog } from "@/components/AuthDialog";
 import { Button } from "@/components/ui/button";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
+import { stayHereAuth } from "@/lib/return-auth";
 import logo from "@/assets/logo.svg";
 
 type ConsentDetails = {
@@ -94,26 +95,7 @@ export default function OAuthConsent() {
     return () => subscription.unsubscribe();
   }, [load]);
 
-  const handleSignIn = async (emailInput: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email: emailInput, password });
-    if (error) {
-      toast.error(error.message || "Sign in failed");
-      throw error;
-    }
-  };
-
-  const handleSignUp = async (emailInput: string, password: string, name: string) => {
-    const { data, error } = await supabase.auth.signUp({
-      email: emailInput,
-      password,
-      options: { data: { name }, emailRedirectTo: new URL(returnTo, window.location.origin).href },
-    });
-    if (error) {
-      toast.error(error.message || "Sign up failed");
-      throw error;
-    }
-    if (!data.session) toast.success("Check your email to confirm your account, then you'll come right back here.");
-  };
+  const auth = stayHereAuth(returnTo);
 
   const decide = async (approve: boolean) => {
     setBusy(approve ? "approve" : "deny");
@@ -140,7 +122,7 @@ export default function OAuthConsent() {
 
   return (
     <main className="min-h-[100dvh] bg-background flex items-center justify-center p-4">
-      <AuthDialog open={authOpen} onOpenChange={setAuthOpen} onSignIn={handleSignIn} onSignUp={handleSignUp} returnTo={returnTo} />
+      <AuthDialog open={authOpen} onOpenChange={setAuthOpen} onSignIn={auth.onSignIn} onSignUp={auth.onSignUp} returnTo={returnTo} />
       <section className="w-full max-w-md rounded-3xl border border-border bg-card text-card-foreground p-6 sm:p-8 shadow-lg space-y-6">
         <img src={logo} alt="honeydew, please." className="w-12 h-auto" />
 

@@ -5,3 +5,8 @@
 - [x] Four connector tools with rule tests.
 - [ ] Live check that a second account cannot see or change another household's items.
 - [ ] Publish (owner), then add the connector in Claude.
+
+# Quick add
+
+- [ ] Quick-add page at /add (?list=todo|shopping), sign-in returns to the same list.
+- [ ] Manifest shortcuts "Add task" and "Add to shopping" with icons; /add inside the manifest scope.
