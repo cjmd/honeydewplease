@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { pickWorkspace } from "@/lib/mcp/logic";
 import { endOfListOrder, parseQuickList } from "@/lib/quick-add";
 import { stayHereAuth } from "@/lib/return-auth";
+import { takeReturnPath } from "@/lib/oauth-return-path";
 
 async function loadDefaultWorkspace(userId: string): Promise<string | null> {
   const [members, profile] = await Promise.all([
@@ -38,6 +39,7 @@ export default function QuickAdd() {
   const userId = session?.user.id;
 
   useEffect(() => {
+    takeReturnPath(); // arrived: a remembered return path is no longer needed
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
     return () => subscription.unsubscribe();

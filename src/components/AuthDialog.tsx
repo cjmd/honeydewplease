@@ -6,7 +6,7 @@ import { Label } from "./ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { lovable } from "@/integrations/lovable/index";
 import { Separator } from "./ui/separator";
-import { rememberReturnPath } from "@/lib/oauth-return-path";
+import { oauthReturnPath, rememberReturnPath } from "@/lib/oauth-return-path";
 
 type AuthDialogProps = {
   open: boolean;
@@ -61,10 +61,12 @@ export function AuthDialog({ open, onOpenChange, onSignUp, onSignIn, returnTo }:
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
     try {
-      // Google must return to a public page of this site; the landing page then forwards to returnTo.
-      if (returnTo) rememberReturnPath(returnTo);
+      // Google comes straight back to the page that asked (approval page, quick add), so the
+      // return does not depend on browser storage surviving the trip; the remembered path is a fallback.
+      const target = returnTo ? oauthReturnPath(returnTo) : "/app";
+      if (returnTo) rememberReturnPath(target);
       const { error } = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin + (returnTo ? "/" : "/app"),
+        redirect_uri: new URL(target, window.location.origin).href,
       });
       if (error) {
         console.error("Google sign in error:", error);

@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthDialog } from "@/components/AuthDialog";
 import { Button } from "@/components/ui/button";
-import { oauthReturnPath } from "@/lib/oauth-return-path";
+import { oauthReturnPath, takeReturnPath } from "@/lib/oauth-return-path";
 import { stayHereAuth } from "@/lib/return-auth";
 import logo from "@/assets/logo.svg";
 
@@ -88,6 +88,7 @@ export default function OAuthConsent() {
   }, [authorizationId]);
 
   useEffect(() => {
+    takeReturnPath(); // arrived: a remembered return path is no longer needed
     load();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT") setTimeout(load, 0);
@@ -177,7 +178,7 @@ export default function OAuthConsent() {
               <button
                 type="button"
                 className="block min-h-0 text-primary underline underline-offset-2 mt-1"
-                onClick={() => supabase.auth.signOut()}
+                onClick={() => supabase.auth.signOut({ scope: "local" })}
               >
                 Use a different account
               </button>

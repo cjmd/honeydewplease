@@ -1,4 +1,4 @@
-const CACHE_NAME = 'honeydew-please-v2';
+const CACHE_NAME = 'honeydew-please-v3';
 const STATIC_CACHE = [
   '/pwa-icon.png',
   '/icon-192.png',
@@ -49,6 +49,15 @@ self.addEventListener('fetch', (event) => {
   }
   // Only handle same-origin requests
   if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  // Sign-in, connection approval and quick add are never handled here: always straight to the network
+  if (
+    url.pathname.startsWith('/.lovable/') ||
+    url.pathname.startsWith('/~oauth') ||
+    url.pathname === '/add'
+  ) {
     return;
   }
 

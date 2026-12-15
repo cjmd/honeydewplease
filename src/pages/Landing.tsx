@@ -39,9 +39,12 @@ const Landing = () => {
 
   // Redirect authenticated users straight to /app
   useEffect(() => {
+    // Read the remembered path once, so the two checks below can never disagree about it.
+    let remembered: string | null | undefined;
+    const returnPath = () => (remembered === undefined ? (remembered = takeReturnPath()) : remembered);
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
-        navigate(takeReturnPath() ?? "/app", { replace: true });
+        navigate(returnPath() ?? "/app", { replace: true });
       } else {
         setCheckingAuth(false);
       }
@@ -49,8 +52,8 @@ const Landing = () => {
     // A sign-in that finishes after this page loads (returning from Google) also moves on.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" && session) {
-        const returnPath = takeReturnPath();
-        if (returnPath) navigate(returnPath, { replace: true });
+        const path = returnPath();
+        if (path) navigate(path, { replace: true });
       }
     });
     return () => subscription.unsubscribe();
